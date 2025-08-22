@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Assignment Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+            --light-text: #6c757d;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark-text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .form-control {
+            border-radius: 8px;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+        
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--dark-text);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(to right, var(--secondary-color), var(--primary-color));
+            transform: translateY(-2px);
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .skeleton-loader {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+            height: 20px;
+            margin-bottom: 10px;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .error-alert {
+            border-left: 4px solid #dc3545;
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .success-alert {
+            border-left: 4px solid #28a745;
+            background-color: #d4edda;
+            color: #155724;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .nav-tabs {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: 500;
+            color: var(--light-text);
+            transition: all 0.3s;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .nav-tabs .nav-link:hover:not(.active) {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .page-container {
+            display: none;
+        }
+        
+        .page-container.active {
+            display: block;
+        }
+        
+        .app-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        
+        .feature-card {
+            height: 100%;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .tech-badge {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs justify-content-center">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" @click="switchPage('appPage')">
+                    <i class="fas fa-project-diagram me-2"></i>Application
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" @click="switchPage('descriptionPage')">
+                    <i class="fas fa-info-circle me-2"></i>App Description
+                </a>
+            </li>
+        </ul>
+
+        <!-- Application Page -->
+        <div id="appPage" class="page-container active">
+            <div class="header text-center">
+                <h1><i class="fas fa-project-diagram me-2"></i>Project Assignment Portal</h1>
+                <p class="mb-0">Assign projects to employees and companies efficiently</p>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-tasks me-2"></i>New Project Assignment</span>
+                            <button class="btn btn-sm btn-outline-secondary" @click="toggleHelp">
+                                <i class="fas fa-question-circle"></i> Help
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div v-if="showHelp" class="alert alert-info mb-4">
+                                <h5><i class="fas fa-info-circle me-2"></i>How to use</h5>
+                                <p class="mb-0">Select a company and an employee to assign a project. Both fields are required to proceed with project assignment.</p>
+                            </div>
+
+                            <div v-if="error" class="error-alert">
+                                <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                            </div>
+
+                            <form @submit.prevent="submitForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="projectName" class="form-label">Project Name</label>
+                                        <input type="text" class="form-control" id="projectName" v-model="form.projectName" 
+                                               placeholder="Enter project name" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="projectDescription" class="form-label">Project Description</label>
+                                        <input type="text" class="form-control" id="projectDescription" 
+                                               v-model="form.projectDescription" placeholder="Enter project description">
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="companyAssignedTo" class="form-label">Assign to Company</label>
+                                        
+                                        <div v-if="compLoading" class="skeleton-container">
+                                            <div class="skeleton-loader"></div>
+                                            <div class="skeleton-loader" style="height: 40px;"></div>
+                                        </div>
+                                        
+                                        <select v-else class="form-control" id="companyAssignedTo" 
+                                                v-model="form.companyAssignedTo" required>
+                                            <option value="" disabled selected>Select a company</option>
+                                            <option v-for="comp in companies" :key="comp.id" :value="comp.companyName">
+                                                {{ comp.companyName }}
+                                            </option>
+                                        </select>
+                                        
+                                        <div v-if="compError" class="text-danger small mt-1">
+                                            <i class="fas fa-exclamation-triangle me-1"></i> {{ compError }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="assignedTo" class="form-label">Assign to Employee</label>
+                                        
+                                        <div v-if="empLoading" class="skeleton-container">
+                                            <div class="skeleton-loader"></div>
+                                            <div class="skeleton-loader" style="height: 40px;"></div>
+                                        </div>
+                                        
+                                        <select v-else class="form-control" id="assignedTo" v-model="form.assignedTo" required>
+                                            <option value="" disabled selected>Select an employee</option>
+                                            <option v-for="emp in employees" :key="emp.id" :value="emp.firstName + ' ' + emp.lastName">
+                                                {{ emp.firstName }} {{ emp.lastName }} ({{ emp.position }})
+                                            </option>
+                                        </select>
+                                        
+                                        <div v-if="empError" class="text-danger small mt-1">
+                                            <i class="fas fa-exclamation-triangle me-1"></i> {{ empError }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="dueDate" class="form-label">Due Date</label>
+                                        <input type="date" class="form-control" id="dueDate" v-model="form.dueDate">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="priority" class="form-label">Priority</label>
+                                        <select class="form-control" id="priority" v-model="form.priority">
+                                            <option value="low">Low</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="high">High</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-primary" :disabled="isLoading">
+                                        <span v-if="isLoading" class="loading-spinner me-2"></span>
+                                        <i v-else class="fas fa-paper-plane me-2"></i>
+                                        {{ isLoading ? 'Assigning Project...' : 'Assign Project' }}
+                                    </button>
+                                    
+                                    <button type="button" class="btn btn-outline-secondary ms-2" @click="resetForm">
+                                        <i class="fas fa-redo me-2"></i>Reset
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div v-if="assignmentSuccess" class="success-alert">
+                        <i class="fas fa-check-circle me-2"></i> Project successfully assigned to {{ form.assignedTo }} at {{ form.companyAssignedTo }}!
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle me-2"></i>Current Assignment Details
+                        </div>
+                        <div class="card-body">
+                            <div v-if="!form.companyAssignedTo && !form.assignedTo" class="text-center text-muted py-4">
+                                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                                <p>No project assignment yet. Please fill out the form above.</p>
+                            </div>
+                            <div v-else>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5>Project Information</h5>
+                                        <p><strong>Name:</strong> {{ form.projectName || 'Not specified' }}</p>
+                                        <p><strong>Description:</strong> {{ form.projectDescription || 'Not specified' }}</p>
+                                        <p><strong>Due Date:</strong> {{ form.dueDate || 'Not specified' }}</p>
+                                        <p><strong>Priority:</strong> {{ form.priority ? form.priority.charAt(0).toUpperCase() + form.priority.slice(1) : 'Not specified' }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5>Assignment Details</h5>
+                                        <p><strong>Company:</strong> {{ form.companyAssignedTo || 'Not assigned' }}</p>
+                                        <p><strong>Employee:</strong> {{ form.assignedTo || 'Not assigned' }}</p>
+                                        <p><strong>Status:</strong> <span class="badge bg-success">Pending</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description Page -->
+        <div id="descriptionPage" class="page-container">
+            <div class="header text-center">
+                <div class="app-icon">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h1 class="display-4 fw-bold">Project Assignment Portal</h1>
+                <p class="lead">Streamline project management with intuitive employee-company assignments</p>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6">
+                    <h2 class="fw-bold mb-4">About the Application</h2>
+                    <p class="lead">The Project Assignment Portal is a modern Vue.js application designed to simplify project management by enabling seamless assignment of projects to employees and companies.</p>
+                    <p>This responsive web application provides an intuitive interface for managing project details, assigning responsibilities, and tracking assignments with real-time feedback and error handling.</p>
+                    <div class="mt-4">
+                        <a href="#features" class="btn btn-primary me-2">Explore Features</a>
+                        <a href="#technical" class="btn btn-outline-primary">Technical Details</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" class="img-fluid rounded shadow" alt="App Interface">
+                </div>
+            </div>
+
+            <!-- Key Features -->
+            <div id="features" class="mt-5 py-5">
+                <h2 class="text-center fw-bold mb-5">Key Features</h2>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card feature-card p-4 text-center">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h4>Employee Management</h4>
+                            <p>Easily assign projects to employees with dropdown selection of all available team members.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card feature-card p-4 text-center">
+                            <div class="feature-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h4>Company Assignment</h4>
+                            <p>Assign projects to specific companies with an intuitive selection interface.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card feature-card p-4 text-center">
+                            <div class="feature-icon">
+                                <i class="fas fa-spinner"></i>
+                            </div>
+                            <h4>Real-time Status</h4>
+                            <p>Visual loading indicators and error handling for smooth user experience.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Details -->
+            <div id="technical" class="py-5">
+                <h2 class="text-center fw-bold mb-5">Technical Implementation</h2>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h4 class="mb-3">Built With Modern Technologies</h4>
+                        <div class="mb-4">
+                            <span class="tech-badge">Vue 3</span>
+                            <span class="tech-badge">Composition API</span>
+                            <span class="tech-badge">Bootstrap 5</span>
+                            <span class="tech-badge">Font Awesome</span>
+                            <span class="tech-badge">JavaScript ES6+</span>
+                        </div>
+                        <p>The application utilizes Vue 3's Composition API with reactive references and state management for optimal performance.</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <h4 class="mb-3">User Experience Features</h4>
+                        <div class="card p-4">
+                            <ul class="list-unstyled">
+                                <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Skeleton loaders during data fetching</li>
+                                <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Intuitive form validation</li>
+                                <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Responsive design for all devices</li>
+                                <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Help system with toggleable instructions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted, reactive } = Vue;
+        
+        // Mock API functions for demonstration
+        const useApi = (data, shouldError = false, errorMsg = '') => {
+            const dataRef = ref(null);
+            const error = ref(null);
+            const isLoading = ref(false);
+            
+            const load = async () => {
+                isLoading.value = true;
+                error.value = null;
+                
+                // Simulate API call delay
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        isLoading.value = false;
+                        
+                        if (shouldError) {
+                            error.value = errorMsg || 'Failed to load data';
+                            reject(new Error(error.value));
+                        } else {
+                            dataRef.value = data;
+                            resolve(data);
+                        }
+                    }, 1500);
+                });
+            };
+            
+            return {
+                data: dataRef,
+                error,
+                isLoading,
+                load
+            };
+        };
+        
+        createApp({
+            setup() {
+                const form = reactive({
+                    projectName: '',
+                    projectDescription: '',
+                    companyAssignedTo: '',
+                    assignedTo: '',
+                    dueDate: '',
+                    priority: 'medium'
+                });
+                
+                // Mock data for employees
+                const mockEmployees = [
+                    { id: 1, firstName: 'John', lastName: 'Doe', position: 'Developer' },
+                    { id: 2, firstName: 'Jane', lastName: 'Smith', position: 'Designer' },
+                    { id: 3, firstName: 'Robert', lastName: 'Johnson', position: 'Manager' },
+                    { id: 4, firstName: 'Emily', lastName: 'Williams', position: 'Analyst' },
+                    { id: 5, firstName: 'Michael', lastName: 'Brown', position: 'Developer' }
+                ];
+                
+                // Mock data for companies
+                const mockCompanies = [
+                    { id: 1, companyName: 'Acme Corporation' },
+                    { id: 2, companyName: 'Globex Inc.' },
+                    { id: 3, companyName: 'Wayne Enterprises' },
+                    { id: 4, companyName: 'Umbrella Corporation' },
+                    { id: 5, companyName: 'Stark Industries' }
+                ];
+                
+                const { data: employees, error: empError, isLoading: empLoading, load: loadEmployees } = useApi(mockEmployees);
+                const { data: companies, error: compError, isLoading: compLoading, load: loadCompanies } = useApi(mockCompanies);
+                
+                const isLoading = ref(true);
+                const error = ref(null);
+                const assignmentSuccess = ref(false);
+                const showHelp = ref(false);
+                const currentPage = ref('appPage');
+                
+                onMounted(async () => {
+                    try {
+                        await loadEmployees();
+                        await loadCompanies();
+                    } catch (err) {
+                        error.value = 'Failed to load data. Please try again later.';
+                        console.error('API Error:', err);
+                    } finally {
+                        isLoading.value = false;
+                    }
+                });
+                
+                const submitForm = () => {
+                    isLoading.value = true;
+                    
+                    // Simulate form submission
+                    setTimeout(() => {
+                        isLoading.value = false;
+                        assignmentSuccess.value = true;
+                        
+                        // Hide success message after 5 seconds
+                        setTimeout(() => {
+                            assignmentSuccess.value = false;
+                        }, 5000);
+                    }, 1000);
+                };
+                
+                const resetForm = () => {
+                    form.projectName = '';
+                    form.projectDescription = '';
+                    form.companyAssignedTo = '';
+                    form.assignedTo = '';
+                    form.dueDate = '';
+                    form.priority = 'medium';
+                    assignmentSuccess.value = false;
+                };
+                
+                const toggleHelp = () => {
+                    showHelp.value = !showHelp.value;
+                };
+                
+                const switchPage = (page) => {
+                    // Update navigation tabs
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    event.target.classList.add('active');
+                    
+                    // Show selected page, hide others
+                    document.querySelectorAll('.page-container').forEach(container => {
+                        container.classList.remove('active');
+                    });
+                    document.getElementById(page).classList.add('active');
+                    
+                    currentPage.value = page;
+                };
+                
+                return {
+                    form,
+                    employees,
+                    companies,
+                    empError,
+                    compError,
+                    empLoading,
+                    compLoading,
+                    isLoading,
+                    error,
+                    assignmentSuccess,
+                    showHelp,
+                    currentPage,
+                    submitForm,
+                    resetForm,
+                    toggleHelp,
+                    switchPage
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
